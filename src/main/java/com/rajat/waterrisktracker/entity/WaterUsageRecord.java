@@ -14,8 +14,9 @@ public class WaterUsageRecord {
     @JoinColumn(name = "data_center_id", nullable = false)
     private DataCenter dataCenter;
 
-    @Column(nullable = false)
-    private Integer year;
+    
+@Column(name = "usage_year")
+private Integer year;
 
     private Double reportedLitersPerDay;
 
