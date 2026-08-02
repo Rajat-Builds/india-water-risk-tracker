@@ -28,7 +28,7 @@ A live, publicly accessible dashboard that tracks:
 - Java 21
 - Spring Boot 4.1.0
 - Spring Data JPA + Hibernate
-- MySQL 8
+- H2 (embedded, file-based)
 - Gemini API (Google AI)
 - Maven
 
@@ -39,14 +39,14 @@ A live, publicly accessible dashboard that tracks:
 - Native `fetch()` API — no framework
 
 **Deployment**
-- Backend: Railway (live)
+- Backend: Render (live, Docker)
 - Frontend: GitHub Pages (live)
-- Database: Railway managed MySQL
+- Database: H2 (embedded, auto-seeded on startup)
 
 ## Project Status
 
-- [x] Backend setup — Spring Boot + MySQL connected
-- [x] All 4 entities created and mapped to MySQL tables
+- [x] Backend setup — Spring Boot + H2 connected
+- [x] All 4 entities created and mapped to database tables
 - [x] All 4 repositories created
 - [x] DataCenter CRUD API — GET, POST, PUT, DELETE all working
 - [x] 10 real data centers seeded with verified, source-backed data
@@ -56,7 +56,7 @@ A live, publicly accessible dashboard that tracks:
 - [x] Frontend v2 — dark-themed scroll-driven storytelling dashboard
 - [x] Real India SVG map with pulsing markers and company logos
 - [x] DataSeeder — auto-populates 10 real data centers on fresh database
-- [x] Backend deployed on Railway with environment variable config
+- [x] Backend deployed on Render with environment variable config
 - [x] Frontend deployed on GitHub Pages
 - [x] CORS configured — live services talking to each other
 - [x] End-to-end verified live ✅
@@ -87,13 +87,11 @@ tracking the water impact of this industry, I built one.
 # Clone the repository
 git clone https://github.com/Rajat-Builds/india-water-risk-tracker.git
 
-# Set up MySQL
-mysql -u root -p
-CREATE DATABASE water_risk_tracker;
+# No external database needed — H2 runs embedded and auto-seeds on first launch
 
 # Configure credentials
 # Copy application.properties.example to application.properties
-# Set your MySQL username, password and Gemini API key
+# Set your Gemini API key
 
 # Run the application
 ./mvnw spring-boot:run
