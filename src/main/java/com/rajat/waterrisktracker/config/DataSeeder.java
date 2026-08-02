@@ -2,6 +2,7 @@ package com.rajat.waterrisktracker.config;
 
 import com.rajat.waterrisktracker.entity.*;
 import com.rajat.waterrisktracker.repository.*;
+import com.rajat.waterrisktracker.service.WaterRiskScoreService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -11,19 +12,23 @@ public class DataSeeder implements CommandLineRunner {
     private final DataCenterRepository dataCenterRepository;
     private final GroundWaterStressLevelRepository groundWaterStressLevelRepository;
     private final WaterUsageRecordRepository waterUsageRecordRepository;
+    private final WaterRiskScoreService waterRiskScoreService;
 
     public DataSeeder(DataCenterRepository dataCenterRepository,
                        GroundWaterStressLevelRepository groundWaterStressLevelRepository,
-                       WaterUsageRecordRepository waterUsageRecordRepository) {
+                       WaterUsageRecordRepository waterUsageRecordRepository,
+                       WaterRiskScoreService waterRiskScoreService) {
         this.dataCenterRepository = dataCenterRepository;
         this.groundWaterStressLevelRepository = groundWaterStressLevelRepository;
         this.waterUsageRecordRepository = waterUsageRecordRepository;
+        this.waterRiskScoreService = waterRiskScoreService;
     }
 
     @Override
     public void run(String... args) throws Exception {
         if (dataCenterRepository.count() > 0) {
             System.out.println("Data already seeded, skipping DataSeeder.");
+            calculateMissingRiskScores();
             return;
         }
 
@@ -102,7 +107,22 @@ public class DataSeeder implements CommandLineRunner {
             newUsageRecord(dc10, 2025, null, "NOT DISCLOSED", null)
         ));
 
-        System.out.println("Seeding complete.");
+        System.out.println("Seeding complete. Calculating risk scores...");
+
+        for (DataCenter dc : java.util.List.of(dc1, dc2, dc3, dc4, dc5, dc6, dc7, dc8, dc9, dc10)) {
+            waterRiskScoreService.calculateRiskScore(dc.getId());
+        }
+
+        System.out.println("Risk score calculation complete.");
+    }
+
+    private void calculateMissingRiskScores() {
+        for (DataCenter dc : dataCenterRepository.findAll()) {
+            if (waterRiskScoreService.getLatestScoreForDataCenter(dc.getId()) == null) {
+                System.out.println("Missing risk score for data center " + dc.getId() + ", calculating...");
+                waterRiskScoreService.calculateRiskScore(dc.getId());
+            }
+        }
     }
 
     private DataCenter newDataCenter(String name, String company, String city, String district,
